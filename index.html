@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Play That Goes Wrong — Stage Tech &amp; Critique | HSS 404</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Top Navigation & Presenter Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">HSS 404 · TRACK 2 + VIDEO ESSAY</span>
+      <h1>The Play That Goes Wrong</h1>
+      <span class="brand-sub">New World Stages (Stage 4) · Oct 17 Matinee (2–5 PM)</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary sections">
+      <button class="nav-btn active" data-tab="stage3d">3D Interactive Stage</button>
+      <button class="nav-btn" data-tab="blueprints">Tech Blueprints</button>
+      <button class="nav-btn" data-tab="venue">Venue &amp; Critique</button>
+      <button class="nav-btn" data-tab="visuals">Visuals &amp; Renders</button>
+    </nav>
+
+    <div class="presenter-controls">
+      <div class="timer-pill" title="5-Minute Presentation &amp; Video Essay Timer">
+        <span class="timer-dot" id="timerDot"></span>
+        <span class="timer-display" id="timerDisplay">00:00</span>
+        <span class="timer-limit">/ 05:00</span>
+        <button class="icon-btn" id="timerToggle" aria-label="Start or pause timer">▶</button>
+        <button class="icon-btn" id="timerReset" aria-label="Reset timer">↺</button>
+      </div>
+      <button class="notes-toggle-btn" id="notesToggle">
+        <span>Script &amp; Notes</span>
+        <kbd>N</kbd>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- TAB 1: 3D INTERACTIVE STAGE -->
+    <section id="tab-stage3d" class="tab-panel active">
+      <div class="stage-layout">
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <div>
+              <span class="eyebrow">Interactive 3D Scenic Model · Nigel Hook Design</span>
+              <h2>Haversham Manor — New World Stages (Stage 4)</h2>
+            </div>
+            <div class="camera-presets">
+              <button class="chip active" data-cam="orchestra">Row G Center</button>
+              <button class="chip" data-cam="catwalk">Fly-Through</button>
+              <button class="chip" data-cam="side">Side Elevation</button>
+              <button class="chip" data-cam="top">Plan View</button>
+              <span class="preset-divider"></span>
+              <button class="chip active" data-light="show" title="Warm theatrical show lighting">Show LX</button>
+              <button class="chip" data-light="work" title="Bright worklight for technical inspection">Worklight</button>
+              <button class="chip" id="captureRenderBtn" title="Download high-res PNG render of current view">📷 Snapshot</button>
+            </div>
+          </div>
+
+          <div class="three-container" id="threeContainer">
+            <!-- Three.js Canvas mounts here -->
+            <div class="canvas-hud-bottom">
+              <div class="collapse-control">
+                <div class="collapse-labels">
+                  <span>Structural Integrity</span>
+                  <span class="mono" id="collapsePct">0% — Intact (Pre-Show)</span>
+                </div>
+                <input type="range" id="collapseSlider" min="0" max="100" value="0" />
+                <div class="collapse-presets">
+                  <button class="mini-btn" data-collapse="0">0% Intact</button>
+                  <button class="mini-btn" data-collapse="45">45% Act I Gags</button>
+                  <button class="mini-btn danger" data-collapse="100">100% Act II Collapse</button>
+                </div>
+              </div>
+              <div class="orbit-hint">Drag to orbit · Scroll to zoom · Click glowing nodes to inspect tech</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Sidebar -->
+        <aside class="inspector-card">
+          <div class="inspector-header">
+            <span class="eyebrow">Stage Tech Inspector</span>
+            <h3 id="mechTitle">Select a Mechanism</h3>
+            <p class="mech-subtitle" id="mechSubtitle">Click a glowing marker on the 3D stage or choose a system below.</p>
+          </div>
+
+          <div class="mech-list" id="mechList">
+            <button class="mech-item active" data-mech="mezzanine">
+              <span class="mech-dot"></span>
+              <div>
+                <strong>Tilting Upper Study</strong>
+                <small>Controlled pneumatic hinge &amp; damper deck</small>
+              </div>
+            </button>
+            <button class="mech-item" data-mech="mantel">
+              <span class="mech-dot"></span>
+              <div>
+                <strong>Breakaway Mantelpiece</strong>
+                <small>Electromagnetic mag-lock &amp; foam-core prop</small>
+              </div>
+            </button>
+            <button class="mech-item" data-mech="portrait">
+              <span class="mech-dot"></span>
+              <div>
+                <strong>Swinging Oil Portrait</strong>
+                <small>Dual-pin servo drop &amp; pivot stop</small>
+              </div>
+            </button>
+            <button class="mech-item" data-mech="door">
+              <span class="mech-dot"></span>
+              <div>
+                <strong>Jammed French Doors</strong>
+                <small>Solenoid deadbolt &amp; breakaway latch</small>
+              </div>
+            </button>
+            <button class="mech-item" data-mech="window">
+              <span class="mech-dot"></span>
+              <div>
+                <strong>Collapsing Window Ledge</strong>
+                <small>Shear-pin release &amp; padded catch zone</small>
+              </div>
+            </button>
+            <button class="mech-item" data-mech="elevator">
+              <span class="mech-dot"></span>
+              <div>
+                <strong>Off-Stage "Elevator" Lift</strong>
+                <small>Stage-left shaft, brass dial &amp; cue trap</small>
+              </div>
+            </button>
+            <button class="mech-item" data-mech="house">
+              <span class="mech-dot"></span>
+              <div>
+                <strong>Stage 4 (350-Seat) Sightlines</strong>
+                <small>Intimate Off-Broadway proximity &amp; pre-show</small>
+              </div>
+            </button>
+          </div>
+
+          <div class="mech-detail-box" id="mechDetailBox">
+            <div class="spec-grid" id="mechSpecs"></div>
+            <p class="mech-desc" id="mechDesc"></p>
+            <div class="reset-callout" id="mechReset"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: TECH BLUEPRINTS & RESET SCHEMATICS -->
+    <section id="tab-blueprints" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Track 2 Deliverable · Design &amp; Engineering</span>
+          <h2>Technical Blueprints &amp; Live Reset Schematic</h2>
+          <p>How Haversham Manor's controlled disasters are engineered, safety-locked, and reset during a 15-minute intermission and between a 2:00 PM matinee and evening show.</p>
+        </div>
+        <div class="blueprint-toggle">
+          <button class="chip active" data-bp="elevation">Section Elevation</button>
+          <button class="chip" data-bp="plan">Stage 4 Floorplan</button>
+        </div>
+      </div>
+
+      <div class="blueprint-grid">
+        <div class="blueprint-canvas-card">
+          <svg id="blueprintSvg" viewBox="0 0 900 520" class="blueprint-svg" role="img" aria-label="Technical stage blueprint">
+            <!-- Populated dynamically by script.js -->
+          </svg>
+        </div>
+
+        <div class="reset-protocol-card">
+          <span class="eyebrow">Backstage Operations · 10/17 Two-Show Day</span>
+          <h3>Matinee-to-Evening Reset Protocol</h3>
+          <p class="muted">Because Stage 4 has compact wings beneath Worldwide Plaza, every gag uses modular, tool-free or single-pin resets.</p>
+
+          <div class="timeline">
+            <div class="timeline-step">
+              <span class="time-badge">T+00m</span>
+              <div>
+                <strong>Curtain Call &amp; House Clear</strong>
+                <p>Stage management calls "All Clear" on Stage 4; pneumatic air lines bled to 0 PSI before crew step onto the mezzanine deck.</p>
+              </div>
+            </div>
+            <div class="timeline-step">
+              <span class="time-badge">T+04m</span>
+              <div>
+                <strong>Mezzanine Winch &amp; Shear-Pin Lock</strong>
+                <p>Hydraulic/winch assist raises the upper study deck back to 0° level; dual steel safety pins inserted and verified by two crew members.</p>
+              </div>
+            </div>
+            <div class="timeline-step">
+              <span class="time-badge">T+08m</span>
+              <div>
+                <strong>Mag-Lock &amp; Breakaway Prop Re-Arm</strong>
+                <p>Mantelpiece, portrait, and wall sconces re-seated onto 24V electromagnetic locks; breakaway props inspected for hairline stress.</p>
+              </div>
+            </div>
+            <div class="timeline-step">
+              <span class="time-badge">T+14m</span>
+              <div>
+                <strong>Cue-Check &amp; Pre-Show Reset</strong>
+                <p>Audio/lighting cues tested with SM booth; "Winston the Dog" &amp; pre-show mantel gag staged for house open.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VENUE & CRITICAL PERFORMANCE REVIEW -->
+    <section id="tab-venue" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Project 1 · Video Essay Core Analysis</span>
+          <h2>Venue Architecture &amp; Critical Performance Review</h2>
+          <p>Analyzing the October 17 matinee (2–5 PM) through physical space, production context, and live technical choreography.</p>
+        </div>
+      </div>
+
+      <div class="cards-3col">
+        <article class="analysis-card">
+          <div class="card-tag">Lens 01 · The Venue</div>
+          <h3>New World Stages (Stage 4)</h3>
+          <ul class="fact-list">
+            <li><strong>Location:</strong> 340 W 50th St, Hell's Kitchen (subterranean complex beneath Worldwide Plaza).</li>
+            <li><strong>History:</strong> Former site of the 3rd Madison Square Garden &amp; 1989 Worldwide Cinemas multiplex; converted by Beyer Blinder Belle, Sachs Morgan &amp; Klara Zieglerova.</li>
+            <li><strong>Capacity:</strong> <strong>350 seats</strong> (Rows A–P, single Orchestra).</li>
+            <li><strong>Engagement Impact:</strong> Compared to Broadway's 922-seat Lyceum Theatre, Stage 4 puts the audience feet away from falling debris, amplifying the pre-show fourth-wall break and physical slapstick.</li>
+          </ul>
+        </article>
+
+        <article class="analysis-card">
+          <div class="card-tag">Lens 02 · Production Context</div>
+          <h3>From Fringe Pub to Off-Broadway</h3>
+          <ul class="fact-list">
+            <li><strong>Creators:</strong> Henry Lewis, Jonathan Sayer &amp; Henry Shields (Mischief Theatre).</li>
+            <li><strong>Scenic Designer:</strong> Nigel Hook (Tony Award Winner for Best Scenic Design).</li>
+            <li><strong>Trajectory:</strong> 2012 London fringe (Old Red Lion) → West End (Duchess Theatre) → Broadway (Lyceum, 2017) → Off-Broadway transfer to New World Stages (2019–present).</li>
+            <li><strong>Thesis:</strong> The set isn't passive scenery—it is the ninth cast member, engineered to fail on cue.</li>
+          </ul>
+        </article>
+
+        <article class="analysis-card">
+          <div class="card-tag">Lens 03 · Performance Review</div>
+          <h3>Staging, Lighting &amp; Choreography</h3>
+          <ul class="fact-list">
+            <li><strong>Choreography as Safety:</strong> Actors execute high-speed farce around live tilting decks and swinging doors—every "accident" is rehearsed to the inch.</li>
+            <li><strong>Lighting &amp; Sound Sync:</strong> Rapid blackouts, practicals, and booth sound cues act as rhythmic punchlines, masking reset beats.</li>
+            <li><strong>Matinee Energy (10/17):</strong> Afternoon crowd responsiveness fuels comedic pauses, forcing actors to hold beats while props literally hang by a thread.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: VISUAL ELEMENTS & RENDERS -->
+    <section id="tab-visuals" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Project 1 Mandatory Visuals &amp; Track 2 Renders</span>
+          <h2>Theatrical Facade, Stage Design &amp; Production Gallery</h2>
+          <p>Custom architectural &amp; scenic renders for your presentation, plus optional drag-and-drop slots if you locate your 10/17 Playbill or curtain call photos.</p>
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <figure class="gallery-card">
+          <svg viewBox="0 0 800 450" role="img" aria-label="New World Stages 340 W 50th St Facade">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b1020"/>
+                <stop offset="100%" stop-color="#1b2238"/>
+              </linearGradient>
+              <linearGradient id="marqueeGlow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="450" fill="url(#skyGrad)"/>
+            <!-- Worldwide Plaza Tower Base -->
+            <rect x="70" y="30" width="660" height="360" fill="#181c26" stroke="#2c3347" stroke-width="2"/>
+            <g stroke="#2a3142" stroke-width="1">
+              <line x1="150" y1="30" x2="150" y2="210"/>
+              <line x1="250" y1="30" x2="250" y2="210"/>
+              <line x1="350" y1="30" x2="350" y2="210"/>
+              <line x1="450" y1="30" x2="450" y2="210"/>
+              <line x1="550" y1="30" x2="550" y2="210"/>
+              <line x1="650" y1="30" x2="650" y2="210"/>
+              <line x1="70" y1="90" x2="730" y2="90"/>
+              <line x1="70" y1="150" x2="730" y2="150"/>
+            </g>
+            <!-- Marquee Canopy -->
+            <polygon points="110,210 690,210 715,255 85,255" fill="#11131a" stroke="#e5a93c" stroke-width="2.5"/>
+            <rect x="85" y="255" width="630" height="10" fill="#e5a93c"/>
+            <polygon points="85,265 715,265 745,390 55,390" fill="url(#marqueeGlow)"/>
+            <text x="400" y="240" text-anchor="middle" fill="#f9fafb" font-family="Inter, sans-serif" font-size="22" font-weight="700" letter-spacing="6">NEW WORLD STAGES</text>
+            <!-- Poster Lightboxes -->
+            <rect x="135" y="280" width="95" height="100" rx="4" fill="#1e293b" stroke="#e5a93c" stroke-width="1.5"/>
+            <text x="182" y="320" text-anchor="middle" fill="#e5a93c" font-family="Cormorant Garamond, serif" font-size="13" font-weight="700">THE PLAY</text>
+            <text x="182" y="336" text-anchor="middle" fill="#e5a93c" font-family="Cormorant Garamond, serif" font-size="13" font-weight="700">THAT GOES</text>
+            <text x="182" y="352" text-anchor="middle" fill="#ef4444" font-family="Cormorant Garamond, serif" font-size="14" font-weight="700">WRONG</text>
+            <rect x="570" y="280" width="95" height="100" rx="4" fill="#1e293b" stroke="#e5a93c" stroke-width="1.5"/>
+            <text x="617" y="325" text-anchor="middle" fill="#f3f4f6" font-family="JetBrains Mono, monospace" font-size="11">STAGE 4</text>
+            <text x="617" y="344" text-anchor="middle" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">350 SEATS</text>
+            <!-- Glass Entrance Doors & Subterranean Stair Glow -->
+            <rect x="275" y="275" width="250" height="115" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+            <line x1="337" y1="275" x2="337" y2="390" stroke="#475569" stroke-width="2"/>
+            <line x1="400" y1="275" x2="400" y2="390" stroke="#475569" stroke-width="2"/>
+            <line x1="462" y1="275" x2="462" y2="390" stroke="#475569" stroke-width="2"/>
+            <rect x="0" y="390" width="800" height="60" fill="#090a0d"/>
+            <text x="400" y="422" text-anchor="middle" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="12">340 WEST 50TH STREET · HELL'S KITCHEN, NYC · SUBTERRANEAN COMPLEX</text>
+          </svg>
+          <figcaption>
+            <strong>Theatre Facade · New World Stages</strong>
+            <span>340 W 50th Street marquee &amp; subterranean entrance descending to Stage 4.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <svg viewBox="0 0 800 450" role="img" aria-label="Haversham Manor Intact Stage Render">
+            <rect width="800" height="450" fill="#0d0b0a"/>
+            <!-- Proscenium Arch -->
+            <rect x="60" y="25" width="680" height="365" fill="#1d140e" stroke="#e5a93c" stroke-width="3"/>
+            <!-- Back Wood Paneling -->
+            <rect x="110" y="65" width="580" height="295" fill="#2c1d13" stroke="#5c3d28" stroke-width="2"/>
+            <!-- Left Window -->
+            <rect x="140" y="110" width="85" height="145" fill="#172554" stroke="#785236" stroke-width="4"/>
+            <line x1="182" y1="110" x2="182" y2="255" stroke="#785236" stroke-width="3"/>
+            <line x1="140" y1="182" x2="225" y2="182" stroke="#785236" stroke-width="3"/>
+            <!-- Fireplace & Mantel -->
+            <rect x="335" y="210" width="130" height="150" fill="#262626" stroke="#525252" stroke-width="2"/>
+            <rect x="360" y="255" width="80" height="105" fill="#09090b"/>
+            <rect x="322" y="200" width="156" height="16" fill="#5c3d28" stroke="#855a3c" stroke-width="1.5"/>
+            <!-- Portrait Above Mantel -->
+            <rect x="365" y="100" width="70" height="82" fill="#451a03" stroke="#e5a93c" stroke-width="3"/>
+            <circle cx="400" cy="132" r="14" fill="#d6b48c"/>
+            <!-- Upper Mezzanine Study (0 deg intact) + Off-Stage Elevator -->
+            <rect x="500" y="168" width="185" height="14" fill="#5c3d28" stroke="#855a3c" stroke-width="1.5"/>
+            <rect x="500" y="128" width="185" height="40" fill="none" stroke="#855a3c" stroke-width="2"/>
+            <rect x="520" y="138" width="58" height="28" fill="#3f2718"/>
+            <!-- Off-Stage Elevator Shaft on Right -->
+            <rect x="615" y="78" width="60" height="90" fill="#18120e" stroke="#e5a93c" stroke-width="2"/>
+            <path d="M 628 74 A 17 17 0 0 1 662 74" fill="none" stroke="#e5a93c" stroke-width="2"/>
+            <text x="645" y="126" text-anchor="middle" fill="#e5a93c" font-family="JetBrains Mono, monospace" font-size="9">LIFT</text>
+            <!-- Stage Deck & Footlights -->
+            <rect x="60" y="360" width="680" height="30" fill="#1a120c"/>
+            <text x="400" y="422" text-anchor="middle" fill="#e5a93c" font-family="JetBrains Mono, monospace" font-size="12">STATE 01 · PRE-SHOW INTACT (0° MEZZANINE · LIFT &amp; MAG-LOCKS ARMED)</text>
+          </svg>
+          <figcaption>
+            <strong>Stage Design (Intact) · Haversham Manor</strong>
+            <span>Pre-show 1920s drawing room before the Cornley Polytechnic Drama Society's disasters begin.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <svg viewBox="0 0 800 450" role="img" aria-label="Haversham Manor Collapsed Stage Render">
+            <rect width="800" height="450" fill="#0a0b10"/>
+            <!-- Proscenium Arch -->
+            <rect x="60" y="25" width="680" height="365" fill="#181210" stroke="#ef4444" stroke-width="3"/>
+            <rect x="110" y="65" width="580" height="295" fill="#261912" stroke="#5c3d28" stroke-width="2"/>
+            <!-- Window Ledge Dropped -->
+            <rect x="140" y="110" width="85" height="145" fill="#0f172a" stroke="#785236" stroke-width="4"/>
+            <rect x="135" y="278" width="95" height="12" transform="rotate(14 182 284)" fill="#785236"/>
+            <!-- Fireplace & Fallen Mantel -->
+            <rect x="335" y="210" width="130" height="150" fill="#262626" stroke="#525252" stroke-width="2"/>
+            <rect x="360" y="255" width="80" height="105" fill="#09090b"/>
+            <rect x="322" y="328" width="156" height="16" transform="rotate(-11 400 336)" fill="#5c3d28" stroke="#ef4444" stroke-width="1.5"/>
+            <!-- Portrait Swung Crooked -->
+            <rect x="365" y="100" width="70" height="82" transform="rotate(28 365 100)" fill="#451a03" stroke="#e5a93c" stroke-width="3"/>
+            <!-- Upper Mezzanine Study Pitched Downward Toward Crowd -->
+            <polygon points="500,168 685,168 698,258 488,258" fill="#462b1a" stroke="#ef4444" stroke-width="2"/>
+            <polygon points="488,258 698,258 698,272 488,272" fill="#5c3d28" stroke="#ef4444" stroke-width="2"/>
+            <line x1="488" y1="226" x2="698" y2="226" stroke="#e5a93c" stroke-width="2.5"/>
+            <rect x="520" y="212" width="58" height="28" fill="#3f2718" stroke="#e5a93c" stroke-width="1"/>
+            <!-- Off-Stage Elevator Shaft on Right -->
+            <rect x="615" y="78" width="60" height="90" fill="#18120e" stroke="#e5a93c" stroke-width="2"/>
+            <text x="645" y="126" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono, monospace" font-size="9">LIFT</text>
+            <rect x="60" y="360" width="680" height="30" fill="#1a120c"/>
+            <text x="400" y="422" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono, monospace" font-size="12">STATE 02 · ACT II COLLAPSE (MEZZANINE PITCHED TOWARD AUDIENCE)</text>
+          </svg>
+          <figcaption>
+            <strong>Stage Design (Act II Collapse) · Controlled Chaos</strong>
+            <span>Tilted upper mezzanine, detached mantelpiece, crooked portrait &amp; shear-pinned window ledge.</span>
+          </figcaption>
+        </figure>
+
+        <div class="gallery-card upload-card" id="playbillSlot">
+          <div class="upload-placeholder" id="playbillPreview">
+            <span class="upload-icon">🎭</span>
+            <strong>10/17 Playbill / Curtain Call Slot</strong>
+            <p>Drop your Playbill, facade, or curtain call photo here (or click to browse) to embed it directly into your presentation.</p>
+            <input type="file" id="photoUpload" accept="image/*" hidden />
+            <button class="chip" id="uploadTrigger">Choose Photo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Collapsible Script & Presenter Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer" aria-hidden="true">
+    <div class="notes-header">
+      <div>
+        <span class="eyebrow">5-Minute Walkthrough Guide</span>
+        <h3>Video Essay &amp; Presentation Script</h3>
+      </div>
+      <button class="icon-btn" id="notesClose" aria-label="Close notes">✕</button>
+    </div>
+    <div class="notes-body">
+      <div class="script-block">
+        <span class="script-time">0:00 – 1:00 · Hook &amp; The Venue</span>
+        <p>"On October 17th, I attended the 2 PM matinee of <em>The Play That Goes Wrong</em> at New World Stages, Stage 4. Built beneath Worldwide Plaza on the former site of the third Madison Square Garden, Stage 4 holds just 350 seats—less than half the size of its original Broadway home at the Lyceum. That intimacy changes everything: before the play even starts, stagehands are feet away from the front row, pulling audience members into the illusion."</p>
+      </div>
+      <div class="script-block">
+        <span class="script-time">1:00 – 2:30 · Staging, Lighting &amp; Choreography</span>
+        <p>"What looks like amateur chaos is actually razor-sharp choreography. Every actor's blocking is timed to Nigel Hook's Tony-winning set, rapid lighting blackouts, and sound cues. On stage, a missed mark isn't just a flubbed line—it's a physical hazard."</p>
+      </div>
+      <div class="script-block">
+        <span class="script-time">2:30 – 4:00 · Interactive 3D Stage &amp; Tech Blueprints</span>
+        <p><em>[Switch to 3D Stage &amp; drag Collapse Slider to 100%]</em> "Let's look behind the curtain at how this works technically. The upper study doesn't just fall—it rides a controlled pneumatic hinge with safety dampers. The mantelpiece uses 24V electromagnetic locks, and the window ledge relies on calibrated shear pins."</p>
+      </div>
+      <div class="script-block">
+        <span class="script-time">4:00 – 5:00 · Reset Protocol &amp; Conclusion</span>
+        <p><em>[Switch to Tech Blueprints]</em> "On a two-show day like October 17th, the crew has to bleed air lines, winch the mezzanine back to level, insert dual steel safety pins, and re-arm every mag-lock before the evening house opens. Ultimately, <em>The Play That Goes Wrong</em> succeeds because its engineering never does."</p>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
